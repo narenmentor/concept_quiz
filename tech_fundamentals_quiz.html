@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tech Fundamentals — Session Questions</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+  :root{
+    --navy-950:#050b16;
+    --navy-900:#0a1526;
+    --navy-800:#0f1f38;
+    --navy-700:#152a49;
+    --navy-600:#1c3660;
+    --ocean-400:#4fc3dc;
+    --ocean-300:#7fd8ea;
+    --ocean-glow:rgba(79,195,220,0.35);
+    --amber:#ffb454;
+    --coral:#ff8a65;
+    --mint:#5eead4;
+    --ink-100:#eaf2fb;
+    --ink-300:#a9bcd6;
+    --ink-500:#6c81a3;
+    --line: rgba(127,216,234,0.14);
+  }
+
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(1100px 600px at 12% -10%, rgba(79,195,220,0.16), transparent 60%),
+      radial-gradient(900px 500px at 100% 0%, rgba(94,234,212,0.08), transparent 55%),
+      linear-gradient(180deg, var(--navy-950), var(--navy-900) 40%, var(--navy-950));
+    color: var(--ink-100);
+    font-family: 'Space Grotesk', system-ui, sans-serif;
+    min-height:100vh;
+    padding: 0 0 80px;
+  }
+
+  /* ---------- circuit backdrop ---------- */
+  .circuit-bg{
+    position:fixed; inset:0; z-index:0; pointer-events:none; opacity:0.5;
+  }
+
+  /* ---------- header ---------- */
+  header{
+    position:relative; z-index:1;
+    max-width: 980px; margin: 0 auto; padding: 48px 28px 30px;
+    border-bottom: 1px solid var(--line);
+  }
+  .eyebrow{
+    font-family:'JetBrains Mono', monospace;
+    font-size:13px; letter-spacing:.14em; text-transform:uppercase;
+    color: var(--ocean-300); display:flex; align-items:center; gap:10px;
+    margin-bottom:16px;
+  }
+  .eyebrow::before{
+    content:''; width:7px; height:7px; border-radius:50%;
+    background: var(--mint); box-shadow: 0 0 10px var(--mint);
+  }
+  h1{
+    font-size: clamp(30px, 5vw, 46px);
+    line-height:1.08; margin:0 0 14px; font-weight:700; letter-spacing:-0.01em;
+    color: var(--ink-100);
+  }
+  h1 span{
+    background: linear-gradient(100deg, var(--ocean-300), var(--mint) 70%);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .sub{
+    color: var(--ink-300); font-size:16px; line-height:1.6; max-width:640px; margin:0 0 26px;
+  }
+  .tracks{
+    display:flex; flex-wrap:wrap; gap:8px;
+  }
+  .track-chip{
+    font-family:'JetBrains Mono', monospace; font-size:12px;
+    padding:6px 12px; border-radius:20px;
+    border:1px solid var(--line); color:var(--ink-300);
+    background: rgba(255,255,255,0.02);
+  }
+
+  /* ---------- controls ---------- */
+  .controls{
+    position:sticky; top:0; z-index:5;
+    backdrop-filter: blur(14px);
+    background: rgba(5,11,22,0.82);
+    border-bottom:1px solid var(--line);
+  }
+  .controls-inner{
+    max-width:980px; margin:0 auto; padding:14px 28px;
+    display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap;
+  }
+  .progress-wrap{ display:flex; align-items:center; gap:12px; flex:1; min-width:220px; }
+  .progress-label{ font-family:'JetBrains Mono', monospace; font-size:12px; color:var(--ink-300); white-space:nowrap; }
+  .progress-track{
+    flex:1; height:6px; border-radius:4px; background:var(--navy-700); overflow:hidden;
+  }
+  .progress-fill{
+    height:100%; width:0%; border-radius:4px;
+    background: linear-gradient(90deg, var(--ocean-400), var(--mint));
+    transition: width .35s ease;
+  }
+  .reveal-toggle{
+    display:flex; align-items:center; gap:9px; cursor:pointer; user-select:none;
+    font-family:'JetBrains Mono', monospace; font-size:12.5px; color:var(--ink-300);
+    padding:7px 12px; border:1px solid var(--line); border-radius:20px;
+    background: rgba(255,255,255,0.02);
+    transition: border-color .2s, color .2s;
+  }
+  .reveal-toggle:hover{ border-color: var(--ocean-400); color: var(--ink-100); }
+  .reveal-toggle input{ accent-color: var(--ocean-400); }
+
+  /* ---------- main ---------- */
+  main{ position:relative; z-index:1; max-width:980px; margin:0 auto; padding: 30px 28px 0; }
+
+  .section{ margin-bottom:44px; }
+  .section-head{
+    display:flex; align-items:baseline; gap:14px; margin-bottom:18px;
+  }
+  .section-num{
+    font-family:'JetBrains Mono', monospace; font-size:13px; color: var(--navy-950);
+    background: var(--ocean-300); border-radius:6px; padding:3px 8px; font-weight:600;
+  }
+  .section-title{ font-size:20px; font-weight:600; color:var(--ink-100); }
+  .section-topic{ font-family:'JetBrains Mono', monospace; font-size:12px; color: var(--ink-500); margin-left:auto; }
+
+  .card{
+    position:relative;
+    border:1px solid var(--line);
+    background: linear-gradient(160deg, rgba(21,42,73,0.55), rgba(10,21,38,0.55));
+    border-radius:14px;
+    padding:20px 22px 20px 22px;
+    margin-bottom:14px;
+    transition: border-color .2s ease, transform .2s ease, box-shadow .2s ease;
+  }
+  .card:hover{
+    border-color: rgba(79,195,220,0.4);
+    box-shadow: 0 8px 30px -10px rgba(79,195,220,0.25);
+  }
+  .card-top{ display:flex; gap:14px; align-items:flex-start; }
+  .qid{
+    flex-shrink:0;
+    font-family:'JetBrains Mono', monospace; font-size:13px; font-weight:600;
+    color: var(--navy-950);
+    background: var(--ink-100);
+    width:30px; height:30px; border-radius:8px;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .card.answered .qid{
+    background: var(--mint);
+  }
+  .qtext{ font-size:16px; line-height:1.55; color: var(--ink-100); padding-top:3px; }
+  .qtext b{ color: var(--ocean-300); font-weight:600; }
+
+  .card-actions{
+    display:flex; align-items:center; gap:10px; margin-top:14px; margin-left:44px;
+  }
+  .mark-btn{
+    font-family:'JetBrains Mono', monospace; font-size:11.5px;
+    background:none; border:1px solid var(--line); color: var(--ink-500);
+    border-radius:8px; padding:5px 10px; cursor:pointer;
+    transition: all .15s ease;
+  }
+  .mark-btn:hover{ color: var(--ink-100); border-color: var(--ocean-400); }
+  .card.answered .mark-btn{ color: var(--mint); border-color: rgba(94,234,212,0.4); }
+
+  .hint-toggle{
+    font-family:'JetBrains Mono', monospace; font-size:11.5px;
+    background:none; border:none; color: var(--ocean-300); cursor:pointer;
+    padding:5px 4px; display:none;
+  }
+  .hint-toggle.show{ display:inline-block; }
+
+  .hint{
+    margin: 12px 0 0 44px;
+    padding: 12px 14px;
+    border-left: 2px solid var(--amber);
+    background: rgba(255,180,84,0.06);
+    border-radius: 0 8px 8px 0;
+    font-size: 13.5px; line-height:1.6; color: var(--ink-300);
+    display:none;
+  }
+  .hint.visible{ display:block; }
+  .hint .hint-label{
+    font-family:'JetBrains Mono', monospace; font-size:10.5px; letter-spacing:.08em;
+    text-transform:uppercase; color: var(--amber); display:block; margin-bottom:5px;
+  }
+
+  .answer-toggle{
+    font-family:'JetBrains Mono', monospace; font-size:11.5px;
+    background:none; border:1px solid rgba(94,234,212,0.4); color: var(--mint);
+    border-radius:8px; padding:5px 10px; cursor:pointer;
+    transition: all .15s ease;
+  }
+  .answer-toggle:hover{ background: rgba(94,234,212,0.08); }
+
+  .answer{
+    margin: 12px 0 0 44px;
+    padding: 12px 14px;
+    border-left: 2px solid var(--mint);
+    background: rgba(94,234,212,0.06);
+    border-radius: 0 8px 8px 0;
+    font-size: 13.5px; line-height:1.6; color: var(--ink-100);
+    display:none;
+  }
+  .answer.visible{ display:block; }
+  .answer .answer-label{
+    font-family:'JetBrains Mono', monospace; font-size:10.5px; letter-spacing:.08em;
+    text-transform:uppercase; color: var(--mint); display:block; margin-bottom:5px;
+  }
+
+  /* ---------- footer / summary ---------- */
+  .summary{
+    max-width:980px; margin:50px auto 0; padding: 24px 28px;
+    border-top:1px solid var(--line);
+    display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:16px;
+    position:relative; z-index:1;
+  }
+  .summary-text{ font-size:14px; color: var(--ink-300); font-family:'JetBrains Mono', monospace; }
+  .reset-btn{
+    font-family:'JetBrains Mono', monospace; font-size:12.5px;
+    background: rgba(255,138,101,0.08); border:1px solid rgba(255,138,101,0.35);
+    color: var(--coral); padding:8px 14px; border-radius:8px; cursor:pointer;
+    transition: background .15s ease;
+  }
+  .reset-btn:hover{ background: rgba(255,138,101,0.16); }
+
+  @media (max-width:640px){
+    header{ padding:40px 20px 26px; }
+    main{ padding:24px 20px 0; }
+    .controls-inner{ padding:12px 20px; }
+    .card{ padding:16px; }
+    .card-actions, .hint{ margin-left:0; }
+    .section-topic{ display:none; }
+  }
+</style>
+</head>
+<body>
+
+<svg class="circuit-bg" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <pattern id="grid" width="90" height="90" patternUnits="userSpaceOnUse">
+      <path d="M90 0 H0 V90" fill="none" stroke="rgba(79,195,220,0.05)" stroke-width="1"/>
+      <circle cx="0" cy="0" r="1.6" fill="rgba(79,195,220,0.12)"/>
+    </pattern>
+  </defs>
+  <rect width="100%" height="100%" fill="url(#grid)"/>
+</svg>
+
+<header>
+  <div class="eyebrow">Session on Foundations</div>
+  <div class="tracks">
+    <span class="track-chip">Playwright Testing</span>
+    <span class="track-chip">Data Analytics</span>
+    <span class="track-chip">Data Science</span>
+    <span class="track-chip">Full Stack MERN</span>
+  </div>
+</header>
+
+<div class="controls">
+  <div class="controls-inner">
+    <div class="progress-wrap">
+      <span class="progress-label" id="progressLabel">0 / 15 discussed</span>
+      <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+    </div>
+    <label class="reveal-toggle">
+      <input type="checkbox" id="hintMode">
+      Show discussion pointers
+    </label>
+  </div>
+</div>
+
+<main id="quizRoot"></main>
+
+<div class="summary">
+  <span class="summary-text" id="summaryText">Tap a number to mark a question as discussed.</span>
+  <button class="reset-btn" id="resetBtn">Reset progress</button>
+</div>
+
+<script>
+const DATA = [
+  {
+    section: "Basic Computer Fundamentals",
+    items: [
+      { q: "What is the difference between <b>hardware</b> and <b>software</b>? Give one example of each.",
+        hint: "Hardware = physical parts you can touch (keyboard, RAM, monitor). Software = instructions that run on hardware (Chrome, Windows, an app). Analogy: hardware is the body, software is the mind telling it what to do.",
+        answer: "Hardware is the physical, touchable parts of a computer (CPU, RAM, keyboard, monitor). Software is the set of instructions/programs that run on that hardware (Windows, Chrome, WhatsApp). You need both — hardware without software can't do anything useful." },
+      { q: "What is an <b>operating system</b>, and why does every computer need one?",
+        hint: "OS manages hardware resources and lets other software run on top (Windows, macOS, Android). Without it, apps would have no common way to talk to the CPU, memory, or storage.",
+        answer: "An operating system (OS) is the software that manages a computer's hardware and resources, and provides a common platform for other software to run on. Examples: Windows, macOS, Linux, Android, iOS. Every computer needs one because apps can't talk directly to hardware — the OS acts as the middleman." }
+    ]
+  },
+  {
+    section: "SDLC",
+    items: [
+      { q: "What are the main stages of the <b>Software Development Life Cycle (SDLC)</b>?",
+        hint: "Planning → Analysis → Design → Development → Testing → Deployment → Maintenance. Emphasize it's a cycle, not a one-time line — apps keep getting updated.",
+        answer: "The main stages are: Planning → Requirement Analysis → Design → Development (Coding) → Testing → Deployment → Maintenance. It's a repeating cycle — after deployment, feedback and bugs feed back into planning the next update." },
+      { q: "Why is <b>testing</b> considered an important phase in SDLC, even if a product looks like it's working fine?",
+        hint: "Bugs hiding in edge cases, security holes, or bad UX often aren't visible on the surface. Testing catches issues before real users (and their money/data) are affected — cheaper to fix early than after launch.",
+        answer: "Testing catches bugs, security flaws, and usability issues before the product reaches real users. Fixing a bug during testing is far cheaper and safer than fixing it after launch, when it could cause data loss, financial damage, or loss of user trust." }
+    ]
+  },
+  {
+    section: "Frontend vs Backend",
+    items: [
+      { q: "What is the difference between <b>frontend</b> and <b>backend</b> in a website? Give a real-world example (like Instagram or Swiggy).",
+        hint: "Frontend = what the user sees and clicks (feed, buttons, filters). Backend = the server-side logic, database, and business rules the user never sees directly (e.g., calculating delivery time).",
+        answer: "Frontend is everything the user sees and interacts with directly — layout, buttons, images, forms (built with HTML, CSS, JavaScript). Backend is the server-side logic that processes data, talks to the database, and returns results — the user never sees it directly (built with Node.js, Python, Java, etc.)." },
+      { q: "If you click <b>'Buy Now'</b> on an e-commerce site, which part (frontend/backend) handles what — walk through what happens step by step.",
+        hint: "Frontend captures the click and sends a request → Backend checks stock, processes payment, updates the database → Backend sends a response → Frontend shows 'Order Confirmed'.",
+        answer: "1) Frontend captures your click and sends a request to the server. 2) Backend checks if the item is in stock. 3) Backend processes the payment through a payment gateway. 4) Backend updates the database (order created, stock reduced). 5) Backend sends a response back. 6) Frontend displays 'Order Confirmed' to you." }
+    ]
+  },
+  {
+    section: "Databases",
+    items: [
+      { q: "What is a <b>database</b>, and why can't applications just store data in plain text files?",
+        hint: "Databases allow structured storage, fast search, multiple users at once, and reliability (no data loss on crash). Plain text files break down at scale — imagine WhatsApp searching a .txt file for one message among billions.",
+        answer: "A database is an organized system for storing, retrieving, and managing data efficiently. Plain text files don't scale — they're slow to search, can't handle many users writing at once, and risk data corruption. Databases provide speed, structure, security, and reliability at scale." },
+      { q: "Give one real-life example of data you interact with daily that is likely stored in a database (e.g., your bank balance, WhatsApp messages).",
+        hint: "Bank balance, food delivery order history, Instagram follower list, YouTube watch history — all structured, searchable, and updated constantly.",
+        answer: "Examples: your bank account balance, your WhatsApp chat history, your Instagram followers list, your Swiggy/Zomato order history, or your YouTube watch history — all stored, updated, and retrieved from databases behind the scenes." }
+    ]
+  },
+  {
+    section: "APIs",
+    items: [
+      { q: "What is an <b>API</b>, in simple terms? Use an analogy (like a waiter in a restaurant) to explain it.",
+        hint: "API = messenger between two systems. Waiter analogy: you (frontend) tell the waiter (API) your order, the waiter takes it to the kitchen (backend/database), and brings back your food (response).",
+        answer: "An API (Application Programming Interface) is a way for two software systems to talk to each other. Waiter analogy: you (the frontend/customer) give your order to the waiter (the API), the waiter takes it to the kitchen (backend), and brings back your food (the response) — you never need to go into the kitchen yourself." },
+      { q: "When you check today's weather on your phone app, how does an <b>API</b> play a role in showing you that information?",
+        hint: "The weather app doesn't 'know' the weather itself — it calls a weather service's API, which returns live data (temperature, forecast) that the app then displays nicely.",
+        answer: "The weather app itself has no idea what the weather is. It sends a request through a weather service's API, which returns live weather data (temperature, humidity, forecast) in a structured format, and the app then displays that data in a user-friendly way." }
+    ]
+  },
+  {
+    section: "Cloud Computing",
+    items: [
+      { q: "What is <b>cloud computing</b>? How is saving a file on Google Drive different from saving it on your laptop's hard disk?",
+        hint: "Cloud = storing/running things on remote servers accessed via the internet instead of your own device. Google Drive files live on Google's servers, so you can access them from any device, and they're backed up even if your laptop breaks.",
+        answer: "Cloud computing means storing data or running applications on remote servers accessed over the internet, instead of on your own physical device. Saving to Google Drive stores your file on Google's servers, so it's accessible from any device and safe even if your laptop is lost or damaged — unlike a file saved only to your local hard disk." },
+      { q: "Name one advantage and one possible risk of storing your data on the <b>cloud</b>.",
+        hint: "Advantage: accessible anywhere, automatic backup, easy sharing. Risk: needs internet access, and data privacy/security depends on the provider you trust.",
+        answer: "Advantage: you can access your files from any device, anywhere, and they're automatically backed up. Risk: you need an internet connection to access them, and your data's privacy/security depends on how well the cloud provider protects it." }
+    ]
+  },
+  {
+    section: "Internet & Browser Fundamentals",
+    items: [
+      { q: "What happens (in simple steps) when you type <b>'www.google.com'</b> into your browser and hit enter?",
+        hint: "Browser looks up the domain's IP address (DNS) → sends a request to Google's server → server processes it and sends back the webpage data → browser renders it on screen.",
+        answer: "1) The browser looks up the domain name's IP address using DNS. 2) It sends a request to Google's server at that IP address. 3) The server processes the request and sends back the webpage's data (HTML, CSS, JS). 4) The browser receives that data and renders it as the page you see." },
+      { q: "What is the difference between a <b>browser</b> (like Chrome) and a <b>search engine</b> (like Google)?",
+        hint: "Browser = the software/app used to access the internet (Chrome, Safari, Edge). Search engine = a website/service inside the browser used to find information (Google, Bing).",
+        answer: "A browser is the software application you use to access the internet (Chrome, Safari, Firefox, Edge). A search engine is a website or service — often opened inside a browser — used to find information across the web (Google, Bing, DuckDuckGo). The browser is the tool; the search engine is one destination you visit with it." }
+    ]
+  },
+  {
+    section: "Real-life Application Architecture",
+    items: [
+      { q: "Pick any app you use daily (WhatsApp, Zomato, YouTube). Try to identify: What might be the <b>frontend</b>? What might the <b>backend</b> be doing? Where could the <b>data</b> be stored?",
+        hint: "Open-ended wrap-up — great for group discussion. Example (Zomato): Frontend = restaurant list, menu, cart UI. Backend = order processing, delivery matching, payment logic. Database = restaurant info, orders, user addresses.",
+        answer: "This is an open-ended, discussion-style question — there's no single fixed answer. Example using Zomato: Frontend = restaurant list, menu screens, cart, checkout UI. Backend = order processing, restaurant/delivery matching, payment handling, notifications. Database = restaurant details, menus, past orders, user addresses and payment info." }
+    ]
+  }
+];
+
+const root = document.getElementById('quizRoot');
+let qCounter = 0;
+const total = DATA.reduce((sum, s) => sum + s.items.length, 0);
+const state = JSON.parse(localStorage.getItem('__tfq_state') || 'null') || {};
+
+function render(){
+  root.innerHTML = '';
+  DATA.forEach((section, sIdx) => {
+    const sec = document.createElement('div');
+    sec.className = 'section';
+    sec.innerHTML = `<div class="section-head">
+        <span class="section-num">${String(sIdx+1).padStart(2,'0')}</span>
+        <span class="section-title">${section.section}</span>
+        <span class="section-topic">${section.items.length} question${section.items.length>1?'s':''}</span>
+      </div>`;
+    section.items.forEach(item => {
+      qCounter++;
+      const id = qCounter;
+      const answered = !!state[id];
+      const card = document.createElement('div');
+      card.className = 'card' + (answered ? ' answered' : '');
+      card.dataset.id = id;
+      card.innerHTML = `
+        <div class="card-top">
+          <div class="qid">${id}</div>
+          <div class="qtext">${item.q}</div>
+        </div>
+        <div class="card-actions">
+          <button class="mark-btn" data-action="mark">${answered ? '✓ Discussed' : 'Mark as discussed'}</button>
+          <button class="answer-toggle" data-action="answer">Show answer ↓</button>
+          <button class="hint-toggle" data-action="hint">Show pointer ↓</button>
+        </div>
+        <div class="answer"><span class="answer-label">Answer</span>${item.answer}</div>
+        <div class="hint"><span class="hint-label">Discussion pointer</span>${item.hint}</div>
+      `;
+      sec.appendChild(card);
+    });
+    root.appendChild(sec);
+  });
+  updateProgress();
+  applyHintMode();
+}
+
+function updateProgress(){
+  const answeredCount = Object.values(state).filter(Boolean).length;
+  document.getElementById('progressLabel').textContent = `${answeredCount} / ${total} discussed`;
+  document.getElementById('progressFill').style.width = (answeredCount/total*100) + '%';
+  const summary = document.getElementById('summaryText');
+  if(answeredCount === 0){
+    summary.textContent = 'Tap a number to mark a question as discussed.';
+  } else if(answeredCount === total){
+    summary.textContent = 'All questions covered — nice session! 🎉';
+  } else {
+    summary.textContent = `${total - answeredCount} question${total-answeredCount>1?'s':''} left to cover.`;
+  }
+}
+
+function applyHintMode(){
+  const on = document.getElementById('hintMode').checked;
+  document.querySelectorAll('.hint-toggle').forEach(btn => btn.classList.toggle('show', on));
+  if(!on){
+    document.querySelectorAll('.hint').forEach(h => h.classList.remove('visible'));
+    document.querySelectorAll('.hint-toggle').forEach(btn => btn.textContent = 'Show pointer ↓');
+  }
+}
+
+root.addEventListener('click', (e) => {
+  const action = e.target.dataset.action;
+  if(!action) return;
+  const card = e.target.closest('.card');
+  const id = card.dataset.id;
+  if(action === 'mark'){
+    state[id] = !state[id];
+    localStorage.setItem('__tfq_state', JSON.stringify(state));
+    card.classList.toggle('answered', !!state[id]);
+    e.target.textContent = state[id] ? '✓ Discussed' : 'Mark as discussed';
+    updateProgress();
+  }
+  if(action === 'hint'){
+    const hintEl = card.querySelector('.hint');
+    const visible = hintEl.classList.toggle('visible');
+    e.target.textContent = visible ? 'Hide pointer ↑' : 'Show pointer ↓';
+  }
+  if(action === 'answer'){
+    const answerEl = card.querySelector('.answer');
+    const visible = answerEl.classList.toggle('visible');
+    e.target.textContent = visible ? 'Hide answer ↑' : 'Show answer ↓';
+  }
+});
+
+document.getElementById('hintMode').addEventListener('change', applyHintMode);
+document.getElementById('resetBtn').addEventListener('click', () => {
+  Object.keys(state).forEach(k => delete state[k]);
+  localStorage.removeItem('__tfq_state');
+  render();
+});
+
+render();
+</script>
+
+</body>
+</html>
